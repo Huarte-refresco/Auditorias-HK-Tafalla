@@ -104,7 +104,7 @@ const optsDeptos=(sel)=>'<option value="">—</option>'+S.deptos.slice().sort((a
 const CFG=window.AUD_CONFIG||{};
 const MOD=Object.assign({vidrios:true,inspecciones:true},CFG.modulos||{}),PLANTA=CFG.planta||'Marcilla';
 try{document.title='Auditorías de planta · Refresco '+PLANTA}catch(e){}
-if(!MOD.vidrios)S.repTab='hk';
+if(!MOD.vidrios){S.repTab='hk';S.resOrig='Housekeeping'}
 let sb=null;
 const BUCKET='fotos';
 const dbErr=e=>{const x=new Error((e&&e.message)||'Error');const m=String((e&&e.message)||'')+' '+String((e&&e.statusCode)||''),c=e&&e.code;
@@ -422,7 +422,7 @@ function resumenInc(){
   let l=S.partes.filter(x=>(S.resOrig==='Todos'||origenOf(x)===S.resOrig)&&(!r||(String(x.fecha).slice(0,10)>=r.inicio&&String(x.fecha).slice(0,10)<=r.limite)));
   const ab=l.filter(x=>x.estado==='Abierto'),fp=ab.filter(isOverdue),pv=l.filter(x=>x.estado==='Realizado'),ce=l.filter(x=>x.estado==='Cerrado');
   let h='<h3>Resumen de incidencias</h3><p class="muted small">Este periodo solo afecta a este resumen de incidencias.'+(MOD.vidrios?' Para las revisiones pendientes de vidrios, usa «Periodo anterior» más abajo.':'')+'</p><div class="row"><div class="grow"><select data-set="resPer">'+[['sem','Esta semana'],['quin','Esta quincena'],['mes','Este mes'],['mesAnt','Mes anterior'],['otro','Elegir mes…'],['todo','Todo el histórico']].map(o=>'<option value="'+o[0]+'" '+(S.resPer===o[0]?'selected':'')+'>'+o[1]+'</option>').join('')+'</select></div>'+(per==='otro'?'<div class="grow"><input type="month" data-set="resMes" value="'+esc(S.resMes)+'"></div>':'')+'</div>';
-  h+='<div class="chips">'+['Todos','Vidrios','Housekeeping'].map(x=>'<button class="'+(S.resOrig===x?'on':'')+'" data-act="setResOrig" data-o="'+x+'">'+(x==='Todos'?'Vidrios + Housekeeping':x)+'</button>').join('')+'</div>';
+  if(MOD.vidrios)h+='<div class="chips">'+['Todos','Vidrios','Housekeeping'].map(x=>'<button class="'+(S.resOrig===x?'on':'')+'" data-act="setResOrig" data-o="'+x+'">'+(x==='Todos'?'Vidrios + Housekeeping':x)+'</button>').join('')+'</div>';
   if(r)h+='<p class="muted small">Incidencias abiertas (creadas) '+tit+': '+fmtD(r.inicio)+' – '+fmtD(r.limite)+'</p>';else h+='<p class="muted small">Incidencias de '+tit+'</p>';
   h+='<div class="kpis"><div class="kpi"><b>'+l.length+'</b><span>Total</span></div><div class="kpi warn"><b>'+ab.length+'</b><span>Abiertas</span></div><div class="kpi bad"><b>'+fp.length+'</b><span>Fuera de plazo</span></div><div class="kpi"><b>'+pv.length+'</b><span>Por validar</span></div><div class="kpi ok"><b>'+ce.length+'</b><span>Cerradas</span></div></div>';
   const ds=[...new Set(l.map(x=>deptOf(x)||'Sin departamento'))].sort();
