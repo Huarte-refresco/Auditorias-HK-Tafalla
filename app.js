@@ -1324,6 +1324,9 @@ document.addEventListener('click',async e=>{
   if(a==='usepass'){S.auth={step:'pass',email:val('a_email').trim()};render();return}
   if(a==='passlogin'){t.disabled=true;const r=await sb.auth.signInWithPassword({email:val('a_email').trim().toLowerCase(),password:val('a_pass')});t.disabled=false;if(r.error)toast('Correo o contraseña incorrectos');return}
   if(a==='backlogin'){S.auth={step:'email',email:''};render();return}
+  if(a==='gosignup'){S.auth={step:'signup',email:val('a_email').trim()};render();return}
+  if(a==='gopass'){S.auth={step:'pass',email:val('a_email').trim()};render();return}
+  if(a==='signup'){const em=val('a_email').trim().toLowerCase(),p1=val('a_pass'),p2=val('a_pass2');if(!/@/.test(em)){toast('Escribe tu correo');return}if(p1.length<6){toast('La contraseña debe tener al menos 6 caracteres');return}if(p1!==p2){toast('Las contraseñas no coinciden');return}t.disabled=true;const r=await sb.auth.signUp({email:em,password:p1});t.disabled=false;if(r.error){toast(/registered|already/i.test(r.error.message)?'Ese correo ya tiene cuenta. Entra con tu contraseña.':'No se pudo crear: '+r.error.message);return}if(!r.data.session){toast('Cuenta creada. Ya puedes entrar.');S.auth={step:'pass',email:em};render()}return}
   if(a==='logout'){doLogout();return}
   if(a==='userMenu'){openUserMenu();return}
   if(a==='verComoSalir'){S.viewAs=null;S.tab='inicio';S.fResp=null;render();window.scrollTo(0,0);return}
@@ -1381,10 +1384,11 @@ document.addEventListener('change',e=>{
 });
 
 function vSignIn(){
-  const st=S.auth||{step:'email',email:''};
+  const st=S.auth||{step:(CFG.loginPassword?'pass':'email'),email:''};
   let h='<div class="login"><div class="card"><h2>Auditorías de planta</h2><p class="muted">Refresco Iberia · '+esc(PLANTA)+'</p>';
   if(st.step==='code')h+='<p>Te hemos enviado un código a <b>'+esc(st.email)+'</b>. Escríbelo aquí:</p><input id="a_code" inputmode="numeric" autocomplete="one-time-code" placeholder="Código del correo"><p style="margin-top:12px"><button class="b pri big" data-act="verifycode">Entrar</button></p><p class="muted small">Si no llega, mira en spam o pide otro código.</p><p><button class="lnk small" data-act="backlogin">Usar otro correo</button></p>';
-  else if(st.step==='pass')h+='<label>Correo</label><input id="a_email" type="email" autocomplete="email" value="'+esc(st.email||'')+'"><label>Contraseña</label><input id="a_pass" type="password" autocomplete="current-password"><p style="margin-top:12px"><button class="b pri big" data-act="passlogin">Entrar</button></p><p><button class="lnk small" data-act="backlogin">Entrar con código por correo</button></p>';
+  else if(st.step==='pass')h+='<label>Correo</label><input id="a_email" type="email" autocomplete="email" value="'+esc(st.email||'')+'"><label>Contraseña</label><input id="a_pass" type="password" autocomplete="current-password"><p style="margin-top:12px"><button class="b pri big" data-act="passlogin">Entrar</button></p><p><button class="lnk small" data-act="gosignup">Primer acceso: crear mi contraseña</button></p>'+(CFG.loginPassword?'':'<p><button class="lnk small" data-act="backlogin">Entrar con código por correo</button></p>');
+  else if(st.step==='signup')h+='<p class="muted small">Solo pueden entrar los correos dados de alta por el administrador.</p><label>Correo</label><input id="a_email" type="email" autocomplete="email" value="'+esc(st.email||'')+'"><label>Elige una contraseña</label><input id="a_pass" type="password" autocomplete="new-password"><label>Repite la contraseña</label><input id="a_pass2" type="password" autocomplete="new-password"><p style="margin-top:12px"><button class="b pri big" data-act="signup">Crear contraseña y entrar</button></p><p><button class="lnk small" data-act="gopass">Ya tengo contraseña</button></p>';
   else h+='<label>Correo de la empresa</label><input id="a_email" type="email" autocomplete="email" placeholder="nombre.apellido@refresco.com"><p style="margin-top:12px"><button class="b pri big" data-act="sendcode">Enviarme un código</button></p><p><button class="lnk small" data-act="usepass">Entrar con contraseña</button></p>';
   return h+'</div></div>'
 }

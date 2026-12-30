@@ -2,7 +2,7 @@
 window.AUD_CONFIG = {
   supabaseUrl: "https://ebfkhdzoxodigefsyasd.supabase.co",
   supabaseKey: "sb_publishable_xh7bWed_KMgvmtTfXrJ9TQ_77KPn9yj",
-  planta: "Tafalla",
+  planta: "Tafalla", loginPassword: true,
   modulos: { vidrios: false, inspecciones: false },
   avisosPorCorreo: false,
   appUrl: "",
