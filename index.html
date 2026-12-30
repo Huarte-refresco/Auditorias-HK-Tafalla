@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Auditorías de planta · Refresco Marcilla</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app"><div class="empty">Cargando…</div></div>
+<div id="sheet"></div>
+<div id="lb"><img id="lbimg" alt=""><div class="row"><button class="b ghost" id="lbprev" style="color:#fff">‹</button><a class="b ghost" id="lbopen" target="_blank" rel="noopener" style="color:#fff;text-decoration:none">Abrir grande</a><button class="b" id="lbclose">Cerrar</button><button class="b ghost" id="lbnext" style="color:#fff">›</button></div></div>
+<div id="toast"></div>
+<script src="config.js"></script>
+<script src="supabase.min.js"></script>
+<script src="app.js?v=20261229a"></script>
+<script>
+/* Si la página guardada en el móvil/navegador es de una versión antigua, se recarga sola con la nueva */
+(function(){try{var cur=((document.querySelector('script[src*="app.js"]').getAttribute('src')||'').match(/v=(\w+)/)||[])[1];
+function chk(){fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/app\.js\?v=(\w+)/);
+if(m&&cur&&m[1]!==cur&&location.search.indexOf('u='+m[1])<0){location.replace(location.pathname+'?u='+m[1]+location.hash)}}).catch(function(){})}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)chk()});chk()}catch(e){}})();
+</script>
+</body>
+</html>
