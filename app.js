@@ -388,7 +388,8 @@ async function doLogout(){
 function openUserMenu(){
   const p=meReal();if(!p){doLogout();return}
   const shared=miembrosDe(p).length>0;
-  openSheet('Sesión','<p class="kv">Cuenta: <b>'+esc(p.nombre)+'</b><br><span class="muted">'+esc(S.account?S.account.username:'')+'</span></p>'+(shared?'<p class="kv">Estás registrando como: <b>'+esc(S.actor||'—')+'</b></p><p><button class="b pri" id="m_chg">Cambiar de persona</button></p>':'')+(S.realAdmin?'<label>Ver la app como… (solo administrador)</label><select id="m_as"><option value="">— Yo (Administrador) —</option>'+S.personas.filter(x=>x.id!==p.id).sort((a,b)=>String(a.nombre).localeCompare(b.nombre)).map(x=>'<option value="'+esc(x.id)+'" '+(S.viewAs===x.id?'selected':'')+'>'+esc(x.nombre)+' · '+esc(x.rol)+(x.departamento?' · '+esc(x.departamento):'')+'</option>').join('')+'</select><p class="muted small">Ves la app exactamente como la vería esa persona (pestañas, botones e incidencias). Solo cambia lo que ves en pantalla.</p>':'')+'<p><button class="b ghost" id="m_out">Cerrar sesión</button></p>',{noSave:true,wire:()=>{
+  openSheet('Sesión','<p class="kv">Cuenta: <b>'+esc(p.nombre)+'</b><br><span class="muted">'+esc(S.account?S.account.username:'')+'</span></p>'+(shared?'<p class="kv">Estás registrando como: <b>'+esc(S.actor||'—')+'</b></p><p><button class="b pri" id="m_chg">Cambiar de persona</button></p>':'')+(S.realAdmin?'<label>Ver la app como… (solo administrador)</label><select id="m_as"><option value="">— Yo (Administrador) —</option>'+S.personas.filter(x=>x.id!==p.id).sort((a,b)=>String(a.nombre).localeCompare(b.nombre)).map(x=>'<option value="'+esc(x.id)+'" '+(S.viewAs===x.id?'selected':'')+'>'+esc(x.nombre)+' · '+esc(x.rol)+(x.departamento?' · '+esc(x.departamento):'')+'</option>').join('')+'</select><p class="muted small">Ves la app exactamente como la vería esa persona (pestañas, botones e incidencias). Solo cambia lo que ves en pantalla.</p>':'')+'<p><button class="b" id="m_pw">Cambiar mi contraseña</button></p><p><button class="b ghost" id="m_out">Cerrar sesión</button></p>',{noSave:true,wire:()=>{
+    $('#m_pw').onclick=()=>{closeSheet();openMyPw()};
     const as=$('#m_as');if(as)as.onchange=()=>{S.viewAs=as.value||null;S.tab='inicio';S.focus=null;S.fResp=null;closeSheet();render();window.scrollTo(0,0)};
     const c=$('#m_chg');if(c)c.onclick=()=>{S.actor=null;try{sessionStorage.removeItem('aud_actor')}catch(e){}closeSheet();render()};
     $('#m_out').onclick=()=>{closeSheet();doLogout()}
@@ -773,7 +774,7 @@ function vAjustes(){
   h+=S.deptos.length?S.deptos.slice().sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(d=>'<div class="row" style="margin:8px 0"><div class="grow"><b>'+esc(d.nombre)+'</b><br><span class="muted small">PARA: '+esc(nm(d.para).join(', ')||'—')+'<br>CC: '+esc(nm(d.cc).join(', ')||'—')+'</span></div><button class="b sm" data-act="editDepto" data-id="'+esc(d.id)+'">Editar</button></div>').join(''):'<p class="muted">Aún no hay departamentos.</p>';
   h+='<p><button class="b pri sm" data-act="editDepto" data-id="">+ Añadir departamento</button></p></div>';
   h+='<h3>Personas</h3><div class="card">';
-  h+=S.personas.length?S.personas.map(p=>'<div class="row" style="margin:6px 0"><div class="grow"><b>'+esc(p.nombre)+'</b> <span class="chip">'+esc(p.rol)+'</span><br><span class="muted small">'+esc(p.email||'sin correo') +(p.departamento?' · '+esc(p.departamento):'')+(miembrosDe(p).length?' · cuenta compartida ('+miembrosDe(p).length+')':'')+'</span></div><button class="b sm" data-act="editPersona" data-id="'+esc(p.id)+'">Editar</button></div>').join(''):'<p class="muted">Aún no hay personas.</p>';
+  h+=S.personas.length?S.personas.map(p=>'<div class="row" style="margin:6px 0"><div class="grow"><b>'+esc(p.nombre)+'</b> <span class="chip">'+esc(p.rol)+'</span><br><span class="muted small">'+esc(p.email||'sin correo') +(p.departamento?' · '+esc(p.departamento):'')+(miembrosDe(p).length?' · cuenta compartida ('+miembrosDe(p).length+')':'')+'</span></div>'+(S.realAdmin&&p.email?'<button class="b sm" data-act="adminPw" data-id="'+esc(p.id)+'" title="Poner contraseña">🔑</button> ':'')+'<button class="b sm" data-act="editPersona" data-id="'+esc(p.id)+'">Editar</button></div>').join(''):'<p class="muted">Aún no hay personas.</p>';
   h+='<p><button class="b pri sm" data-act="editPersona" data-id="">+ Añadir persona</button></p></div>';
   h+='<h3>Parámetros</h3><div class="card"><div class="kv">'+(MOD.vidrios?'Departamento por defecto de un NO OK de vidrios: <b>'+esc(dptoDefault()||'—')+'</b><br>':'')+'Plazo por defecto: <b>'+S.config.plazoDias+' días</b><br>Texto de edición en la hoja: <b>'+esc(S.config.edicion)+'</b><br>Control vigente desde: <b>'+fmtD(S.config.desde)+'</b><br>Secciones de detección (Housekeeping): <b>'+esc(secciones().join(', '))+'</b><br>Housekeeping requiere Apto de calidad: <b>'+(S.config.validarHK?'Sí':'No (se cierra al pulsar Hecho)')+'</b></div><p><button class="b sm" data-act="editConfig">Cambiar</button></p></div>';
   h+='<h3>Copia de seguridad</h3><div class="card"><p class="muted small">Descarga todos los datos (menos las fotos) en un archivo. Conviene hacerlo cada semana o cada mes y guardarlo en SharePoint.</p><button class="b sm" data-act="backup">Descargar copia</button></div>';
@@ -1025,6 +1026,17 @@ function openDepto(id){
     const g=name=>[...document.querySelectorAll('input[name='+name+']:checked')].map(i=>i.value);
     const lc=a=>uniq(a.map(s=>String(s).toLowerCase()));
     await S.db.doc('departamentos/'+(id||slug(n))).set({nombre:n,para:lc(g('d_para').concat(splitMails(val('d_pe')))),cc:lc(g('d_cc').concat(splitMails(val('d_ce'))))})
+  }})
+}
+function openMyPw(){
+  openSheet('Cambiar mi contraseña','<label>Nueva contraseña (mínimo 6 caracteres)</label><input id="pw1" type="password" autocomplete="new-password"><label>Repite la nueva contraseña</label><input id="pw2" type="password" autocomplete="new-password"><p style="margin-top:12px"><button class="b pri" id="pw_ok">Guardar contraseña</button></p>',{noSave:true,wire:()=>{
+    $('#pw_ok').onclick=async()=>{const a=val('pw1'),b=val('pw2');if(a.length<6){toast('Mínimo 6 caracteres');return}if(a!==b){toast('No coinciden');return}const r=await sb.auth.updateUser({password:a});if(r.error){toast('No se pudo cambiar: '+r.error.message);return}closeSheet();toast('Contraseña cambiada')}
+  }})
+}
+function openAdminPw(id){
+  const p=personaById(id);if(!p||!p.email)return;
+  openSheet('Contraseña de '+p.nombre,'<p class="muted small">Cuenta: <b>'+esc(p.email)+'</b>. Si la persona aún no ha creado su cuenta, pídele que use "Primer acceso: crear mi contraseña" en la pantalla de acceso.</p><label>Nueva contraseña (mínimo 6 caracteres)</label><input id="pw1" type="text" autocomplete="off"><p style="margin-top:12px"><button class="b pri" id="pw_ok">Poner contraseña</button></p>',{noSave:true,wire:()=>{
+    $('#pw_ok').onclick=async()=>{const a=val('pw1');if(a.length<6){toast('Mínimo 6 caracteres');return}const r=await sb.rpc('admin_set_password',{p_email:p.email,p_password:a});if(r.error){toast('No se pudo: '+r.error.message);return}closeSheet();toast('Contraseña actualizada para '+p.nombre)}
   }})
 }
 function openPersona(id){
@@ -1369,6 +1381,7 @@ document.addEventListener('click',async e=>{
     }catch(er){toast('No se pudo descargar')}return}
   if(a==='editDepto'){openDepto(d.id);return}
   if(a==='editPersona'){openPersona(d.id);return}
+  if(a==='adminPw'){openAdminPw(d.id);return}
   if(a==='editConfig'){openConfig();return}
   if(a==='editPlanos'){openPlanos();return}
   if(a==='delPlano'){quitarPlanos(d.l);return}
